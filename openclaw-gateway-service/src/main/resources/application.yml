@@ -1,0 +1,122 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: openclaw-gateway
+
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER:127.0.0.1:8848}
+        namespace: ${NACOS_NAMESPACE:public}
+      config:
+        server-addr: ${NACOS_SERVER:127.0.0.1:8848}
+        namespace: ${NACOS_NAMESPACE:public}
+        file-extension: yml
+
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        # Channel service
+        - id: channel-service
+          uri: lb://openclaw-channel
+          predicates:
+            - Path=/api/channel/**
+          filters:
+            - StripPrefix=1
+
+        # Session service
+        - id: session-service
+          uri: lb://openclaw-session
+          predicates:
+            - Path=/api/session/**
+          filters:
+            - StripPrefix=1
+
+        # Agent service
+        - id: agent-service
+          uri: lb://openclaw-agent
+          predicates:
+            - Path=/api/agent/**
+          filters:
+            - StripPrefix=1
+
+        # Tool service
+        - id: tool-service
+          uri: lb://openclaw-tool
+          predicates:
+            - Path=/api/tool/**
+          filters:
+            - StripPrefix=1
+
+        # Skill service
+        - id: skill-service
+          uri: lb://openclaw-skill
+          predicates:
+            - Path=/api/skill/**
+          filters:
+            - StripPrefix=1
+
+        # Memory service
+        - id: memory-service
+          uri: lb://openclaw-memory
+          predicates:
+            - Path=/api/memory/**
+          filters:
+            - StripPrefix=1
+
+        # Config service
+        - id: config-service
+          uri: lb://openclaw-config
+          predicates:
+            - Path=/api/config/**
+          filters:
+            - StripPrefix=1
+
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: 0
+      reactive:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+
+  security:
+    user:
+      name: admin
+      password: ${SECURITY_PASSWORD:openclaw}
+
+# OpenClaw Gateway Configuration
+openclaw:
+  gateway:
+    rate-limit-enabled: true
+    default-rate-limit: 60
+    trace-enabled: true
+    session-timeout: 3600
+    max-request-body-size: 10
+  jwt:
+    enabled: true
+    secret: ${JWT_SECRET:openclaw-jwt-secret-key-change-in-production-environment-must-be-at-least-256-bits}
+    issuer: openclaw
+    expiration: 86400
+    refresh-expiration: 604800
+    header: Authorization
+    prefix: "Bearer "
+    clock-skew: 60
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.openclaw: DEBUG
+    org.springframework.cloud.gateway: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
